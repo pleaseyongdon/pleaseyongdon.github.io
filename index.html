@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- 이 파일이 하는 일: 용돈 청구서의 화면 뼈대. 화면 넷: 처음 설정(한 장에 질문 하나) · 엄마 심사(항목마다 방어/인정) · 청구서 · 더보기. -->
+<!-- 웹 뼈대 (개발부 037)에서 나옴. 서버 없음. 데이터는 이 기기 브라우저(localStorage)에만. 외부 요청은 방문·쓰임 집계(GoatCounter) 하나뿐, 입력값은 안 보낸다. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>대학생 한 달 생활비 계산 · 용돈 협상 | 용돈 청구서</title>
+<meta name="description" content="통학·자취·기숙사만 고르면 대학생 한 달 생활비가 항목별로 나오고, 엄마 심사를 통과한 항목만 모아 용돈 청구서와 부모님께 보낼 카톡 문구를 만들어 줍니다. 가입 없음, 기록은 내 폰에만.">
+<link rel="canonical" href="https://pleaseyongdon.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://pleaseyongdon.github.io/">
+<meta property="og:site_name" content="용돈 청구서">
+<meta property="og:title" content="엄마 심사를 통과한 항목만 청구합니다 · 용돈 청구서">
+<meta property="og:description" content="대학생 한 달 생활비를 계산하고 부모님께 보낼 청구서를 만들어요.">
+<meta property="og:image" content="https://pleaseyongdon.github.io/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"용돈 청구서","url":"https://pleaseyongdon.github.io/","applicationCategory":"FinanceApplication","operatingSystem":"Android, iOS, Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"대학생 한 달 생활비를 항목별로 계산하고 부모님께 보낼 용돈 청구서와 카톡 문구를 만듭니다."},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"대학생 한 달 생활비는 얼마나 드나요?","acceptedAnswer":{"@type":"Answer","text":"사는 곳과 통학 방법에 따라 크게 다릅니다. 이 계산기는 식비·교통·통신·모임 같은 항목마다 적게/보통/많이 세 단계 대략치를 보여 주고, 직접 골라 합계를 냅니다. 금액은 참고용입니다."}},
+{"@type":"Question","name":"월세도 들어가나요?","acceptedAnswer":{"@type":"Answer","text":"월세·관리비·등록금은 보통 부모님이 따로 내시는 경우가 많아 넣지 않았습니다. 생활하면서 쓰는 돈만 계산합니다."}}
+]}
+]}
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3567a8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<main>
+  <!-- 처음 설정 -->
+  <section id="setup" hidden>
+    <div class="dots" id="dots"></div>
+    <div class="slide" data-slide="0">
+      <p class="q">어디서 지내요?</p>
+      <div class="chips" id="pick0"></div>
+    </div>
+    <div class="slide" data-slide="1" hidden>
+      <p class="q">학교는 어떻게 가요?</p>
+      <div class="chips" id="pick1"></div>
+    </div>
+    <div class="slide" data-slide="2" hidden>
+      <p class="q">카톡 말투는요?</p>
+      <div class="chips" id="pick2"></div>
+    </div>
+    <p class="err" id="setupErr"></p>
+    <div class="nav">
+      <button type="button" id="back">이전</button>
+      <button type="button" class="primary" id="next">다음</button>
+    </div>
+  </section>
+
+  <!-- 엄마 심사: 항목 하나씩 -->
+  <section id="judge" hidden>
+    <p class="mute small" id="jStep"></p>
+    <p class="item" id="jName"></p>
+    <div class="chips amt" id="jAmt"></div>
+    <div class="bubble mom" id="jMom"></div>
+    <div class="bubble me" id="jMe" hidden></div>
+    <div class="acts" id="jActs">
+      <button type="button" class="primary" id="jDefend"></button>
+      <button type="button" id="jGive">인정, 포기할게요</button>
+    </div>
+    <button type="button" class="primary wide" id="jNext" hidden>다음 항목</button>
+  </section>
+
+  <!-- 청구서 -->
+  <section id="home" hidden>
+    <div class="receipt" id="receipt"></div>
+    <button type="button" class="primary wide" id="saveImg">청구서 이미지 저장</button>
+    <button type="button" class="wide" id="copyKakao">부모님께 보낼 카톡 문구 복사</button>
+    <button type="button" class="wide" id="again">엄마 심사 다시 받기</button>
+    <button type="button" class="textbtn" id="toMore">더보기 →</button>
+  </section>
+
+  <!-- 더보기 -->
+  <section id="more" hidden>
+    <button type="button" class="textbtn" id="fromMore">← 돌아가기</button>
+    <h3>설정</h3>
+    <button type="button" class="wide" id="redo">처음 설정 다시 하기</button>
+    <h3>백업</h3>
+    <button type="button" class="wide" id="backup">백업 파일 받기</button>
+    <label class="wide filebtn">백업 파일로 되살리기<input type="file" id="rsFile" accept="application/json,.json" hidden></label>
+    <h3>앱으로 쓰기</h3>
+    <button type="button" class="wide" id="installBtn" hidden>홈 화면에 설치</button>
+    <p class="small mute">아이폰은 사파리 공유 버튼 → "홈 화면에 추가".</p>
+    <h3>자주 묻는 질문</h3>
+    <details class="faq small"><summary>대학생 한 달 생활비는 얼마나 드나요?</summary><p>사는 곳과 통학 방법에 따라 크게 달라요. 항목마다 적게·보통·많이 세 단계 대략치 중에 고르면 합계가 나와요. 금액은 참고용이에요.</p></details>
+    <details class="faq small"><summary>월세도 들어가나요?</summary><p>월세·관리비·등록금은 보통 따로 내는 경우가 많아 넣지 않았어요. 생활하면서 쓰는 돈만 계산해요.</p></details>
+    <details class="faq small"><summary>엄마 대사는 누가 정했나요?</summary><p>재미로 만든 대사예요. 실제 부모님 반응과는 다를 수 있어요.</p></details>
+    <h3>기록과 개인정보</h3>
+    <p class="small mute">기록은 이 폰(이 브라우저)에만 저장돼요. 고른 내용은 어디로도 보내지 않고 가입도 없어요. 몇 명이 들어왔고 써 봤는지만 쿠키 없이 셉니다(GoatCounter, 고른 내용은 안 보냄).</p>
+    <button type="button" class="textbtn danger" id="reset">이 기기 기록 전부 지우기</button>
+  </section>
+  <p class="toast" id="toast" role="status" hidden></p>
+</main>
+<script src="app.js"></script>
+<script data-goatcounter="https://pleaseyongdon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

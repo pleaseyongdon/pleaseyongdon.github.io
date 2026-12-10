@@ -1,0 +1,17 @@
+{
+  "name": "용돈 청구서",
+  "short_name": "용돈청구서",
+  "description": "통학·자취·기숙사만 고르면 한 달 생활비가 나오고, 엄마 심사를 통과한 항목으로 용돈 청구서를 만들어요.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbfbfa",
+  "theme_color": "#3567a8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
